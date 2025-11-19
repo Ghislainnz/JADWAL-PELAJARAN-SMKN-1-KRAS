@@ -1,0 +1,1079 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Jadwal Pelajaran SMK Lengkap</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <style>
+    body {
+      background: linear-gradient(135deg, #1e1e2f, #2b5876, #4e4376);
+      color: #fff;
+      min-height: 100vh;
+      font-family: 'Poppins', sans-serif;
+    }
+    .container { margin-top: 80px; }
+    .card {
+      border: none;
+      border-radius: 15px;
+      transition: all 0.3s ease;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2);
+      background: rgba(255, 255, 255, 0.1);
+      backdrop-filter: blur(10px);
+    }
+    .card:hover { transform: translateY(-5px); background: rgba(255, 255, 255, 0.2); }
+    .btn-custom {
+      background: #00c3ff; border: none; color: #fff;
+      font-weight: 600; border-radius: 10px;
+      transition: all 0.3s ease;
+    }
+    .btn-custom:hover { background: #02a1d6; }
+    table { color: #fff; }
+    .hidden { display: none; }
+  </style>
+</head>
+<body>
+  <div class="container text-center">
+    <h1 class="mb-4 fw-bold">📘 Jadwal Pelajaran SMK Lengkap</h1>
+
+    <!-- PILIH TINGKAT -->
+    <div id="tingkatMenu">
+      <h3>Pilih Tingkat Kelas</h3>
+      <div class="row justify-content-center mt-4" id="daftarTingkat"></div>
+    </div>
+
+    <!-- PILIH JURUSAN -->
+    <div id="jurusanMenu" class="hidden">
+      <button class="btn btn-secondary mb-4" onclick="kembaliKeTingkat()">⬅ Kembali</button>
+      <h3 id="judulJurusan"></h3>
+      <div id="daftarJurusan" class="row justify-content-center mt-4"></div>
+    </div>
+
+    <!-- PILIH HARI -->
+    <div id="hariMenu" class="hidden">
+      <button class="btn btn-secondary mb-4" onclick="kembaliKeJurusan()">⬅ Kembali</button>
+      <h3 id="judulHari"></h3>
+      <div class="row justify-content-center mt-3">
+        <div id="daftarHari" class="col-md-6"></div>
+      </div>
+    </div>
+
+    <!-- TABEL JADWAL -->
+    <div id="jadwalKelas" class="hidden">
+      <button class="btn btn-secondary mb-4" onclick="kembaliKeHari()">⬅ Kembali</button>
+      <h2 id="judulKelas" class="mb-4"></h2>
+      <div class="table-responsive">
+        <table class="table table-bordered table-striped text-center align-middle">
+          <thead><tr><th>No</th><th>Mata Pelajaran</th><th>Guru</th><th>Jam</th></tr></thead>
+          <tbody id="isiJadwal"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // --- Struktur Kelas & Jurusan ---
+    const strukturSekolah = {
+      10: ["TKJ", "TPTU", "TKR", "Kuliner"],
+      11: ["TKJ", "TPTU", "TKR", "Kuliner"],
+      12: ["TKJ", "TPTU", "TKR", "Kuliner"]
+    };
+
+    const jumlahSubKelas = {
+      10: { TKJ: 3, TPTU: 3, TKR: 3, Kuliner: 3 },
+      11: { TKJ: 3, TPTU: 2, TKR: 2, Kuliner: 3 },
+      12: { TKJ: 3, TPTU: 2, TKR: 2, Kuliner: 3 }
+    };
+
+    // --- DATA JADWAL (bisa diatur sendiri tiap angkatan/jurusan/kelas/hari) ---
+    const jadwalData = {
+      10: {
+        TKJ: {
+          1: {
+            Senin: [
+              { mapel: "Bahasa Indonesia", guru: "Pak Candra", jam: "08.15 - 11.30" },
+              { mapel: "Bahasa Inggris", guru: "Bu Atik", jam: "11.30 - 13.00" },
+              { mapel: "Pend Islam", guru: "Pak Usman", jam: "13.30 - 15.30" },
+            ],
+            Selasa: [
+              { mapel: "PenjasKes", guru: "Pak Indra", jam: "07.30 - 09.45" },
+              { mapel: "BK", guru: "Ibu Tyas", jam: "09.45 - 10.30" },
+              { mapel: "Dasar Progli", guru: "Bu Diana", jam: "10.45 - 15.30" },
+            ],
+            Rabu: [
+              { mapel: "Matematika", guru: "Bu Setyo", jam: "07.30 - 10.30" },
+              { mapel: "Projek IPAS", guru: "Pak Eko", jam: "10.45 - 15.30" },
+               
+            ],
+            Kamis: [
+              { mapel: "Dasar Progli", guru: "Bu Diana", jam: "07.30 - 12.15" },
+              { mapel: "Informatika", guru: "Pak Angga", jam: "12.15 - 15.30" },
+            ],
+            Jumat: [
+              { mapel: "Bahasa Jawa", guru: "Pak Jun", jam: "07.30 - 09.00" },
+              { mapel: "Seni dan Budaya", guru: "Ibu Devi", jam: "09.00- 10.30" },
+              { mapel: "Bahasa Inggris", guru: "Bu Atik", jam: "10.45 - 12.15" },
+              { mapel: "Sejarah Indonesia", guru: "Ibu Erni", jam: "12.15 - 14.10" },
+              { mapel: "Pend Pancansia", guru: "Pak Yanuar", jam: "14.10 - 15.30" },
+            ]
+          },
+          2: { Senin: [
+            { mapel: "Matematika", guru: "Bu Setyo", jam: "08.15 - 11.30" },
+              { mapel: "Sejarah Indonesia", guru: "Ibu Erni", jam: "11.30 - 13.00" },
+              { mapel: "PenjasKes", guru: "Pak Indra", jam: "13.30 - 15.30" },
+          ],
+             Selasa: [
+              { mapel: "Dasar Progli", guru: "Pak Atma", jam: "07.30 - 12.15" },
+              { mapel: "Seni dan budaya", guru: "Ibu Devi", jam: "12.15 - 14.10" },
+              { mapel: "Bahasa Inggris", guru: "Bu Atik", jam: "14.10 - 15.30" },
+             ],
+              Rabu: [
+                { mapel: "Dasar Progli", guru: "Pak Atma", jam: "07.30 - 12.15" },
+              { mapel: "Informatika", guru: "Pak Angga", jam: "12.15 - 15.30" },
+              { mapel: "Jaringan Dasar", guru: "Pak Andi", jam: "08.30 - 09.15" },
+              ], Kamis: [
+                { mapel: "Bahasa Indonesia", guru: "Pak Candra", jam: "07.30 - 10.30" },
+              { mapel: "Pend Pancasila", guru: "Pak Yanuar", jam: "10.45 - 12.15" },
+              { mapel: "Bahasa Jawa", guru: "Bu Riska", jam: "12.15 - 14.10" },
+              { mapel: "Bahasa Inggris", guru: "Ibu Atik", jam: "14.10 - 15.30" },
+              ], Jumat: [
+                { mapel: "BK", guru: "Bu Tyas", jam: "07.30 - 08.15" },
+              { mapel: "Pend Islam", guru: "Pak Usman", jam: "08.15 - 10.30" },
+              { mapel: "Projek IPAS", guru: "Pak Eko", jam: "10.45 - 15.30" },
+              ] },
+          3: { Senin: [
+            { mapel: "Bk", guru: "IBU TYAS", jam: "08.15 - 09.00" },
+              { mapel: "PROJEK IPAS", guru: "PAK EKO", jam: "08.15 - 14.10" },
+              { mapel: "Bahasa Inggris", guru: "Bu ATIK", jam: "14.10 - 15.30" },
+          ], 
+          Selasa: [
+            { mapel: "MATEMATIKA", guru: "BU SETYO", jam: "07.30 - 10.30" },
+              { mapel: "INFORMATIKA", guru: "PAK IMAM", jam: "10.45 - 14.10" },
+              { mapel: "PEN PANCASILA", guru: "Pak YANUAR ", jam: "14.10 - 15.30" },
+             
+          ], 
+          Rabu: [
+            { mapel: "BAHASA INDONESIA", guru: "Pak CANDRA ", jam: "07.30 - 10.30" },
+              { mapel: "PEN AGAMA ISLAM", guru: "Ibu SILVI ", jam: "10.45 - 13.00" },
+              { mapel: "PENJASKES", guru: "Pak INDRA", jam: "13.30 - 15.30" },
+              
+          ], 
+          Kamis: [
+            { mapel: "DASAR PROGLI", guru: "Pak BHAKTI", jam: "07.30 - 12.15" },
+              { mapel: "SEJARAH INDONESIA", guru: "Ibu ARNI", jam: "13.00 - 14.10" },
+              { mapel: "BAHASA JAWA", guru: "Pak JUN", jam: "14.10 - 15.30" },
+              
+          ], 
+          Jumat: [
+            { mapel: "DASAR PROGLI", guru: "Pak BHAKTI", jam: "07.30 - 12.15" },
+              { mapel: "SENI BUDAYA", guru: "Ibu DEVI", jam: "13.00 - 14.10" },
+              { mapel: "BAHASA INGGRIS", guru: "IBU ATIK", jam: "14.10 - 15.30" },
+             
+          ] }
+        },
+        TPTU: {
+          1: { Senin: [
+            { mapel: "DASAR PROGLI", guru: "Pak FAISAL ", jam: "08.15 - 11.30" },
+              { mapel: "BK", guru: "Ibu RIA", jam: "11.30 - 12.15" },
+              { mapel: "BAHASA INDONESIA", guru: "Pak ANANG", jam: "12.15 - 15.30" },
+              
+          ], 
+          Selasa: [
+              { mapel: "MATEMATIKA", guru: "IBU WIWIK", jam: "07.30 - 10.30" },
+              { mapel: "BAHASA INGGRIS", guru: "Ibu WULAN", jam: "10.45 - 12.15" },
+              { mapel: "DASAR PROGLI", guru: "Pak FAISAL", jam: "12.15 - 15.30" },
+              
+          ], 
+          Rabu: [
+            { mapel: "PENJASKES", guru: "Pak INDRA", jam: "07.30 - 09.45" },
+              { mapel: "SENI BUDAYA", guru: "Ibu DEVI", jam: "09.45 - 10.45" },
+              { mapel: "SEJARAH INDONESIA", guru: "IBU ERNI", jam: "12.15 - 13.00" },
+              { mapel: "PENDIDIKAN AGAMA ISLAM", guru: "PAK USMAN", jam: "13.00 - 15.30" },
+              
+          ], 
+          Kamis: [
+            { mapel: "DASAR PROGLI", guru: "Pak FAISAL", jam: "07.30 - 10.30" },
+              { mapel: "PROJEK IPAS", guru: "PAK EKO", jam: "10.45 - 15.30" },
+              
+          ], 
+          Jumat: [
+            { mapel: "INFORMATIKA", guru: "Pak IMAM", jam: "07.30 - 10.30" },
+              { mapel: "BAHASA JAWA", guru: "PAK JUN", jam: "10.45 - 12.15" },
+              { mapel: "BAHSA INGGRIS", guru: "IBU WULAN", jam: "12.15- 14.10" },
+              { mapel: "PPKN", guru: "Ibu RIA", jam: "14.10 - 15.10" },
+              
+          ] },
+          2: { Senin: [
+            { mapel: "PENJASKES", guru: "Pak INDRA ", jam: "08.15 - 10.30" },
+              { mapel: "SENI BUDAYA", guru: "Ibu DEVI", jam: "10.45 - 12.15" },
+              { mapel: "DASAR PROGLI", guru: "Pak FAISAL", jam: "12.30 - 15.30" },
+              
+          ], 
+            Selasa: [
+              { mapel: "BAHASA INGGRIS", guru: "Ibu Wulan  ", jam: "07.30 - 10.30" },
+              { mapel: "PROJEK IPAS", guru: "PAK EKO", jam: "10.45 - 15.30" },
+          ],
+            Rabu: [
+              { mapel: "DASAR PROGLI", guru: "Pak FAISAL", jam: "07.30 - 10.30" },
+              { mapel: "INFORMATIKA", guru: "PAK SANDY", jam: "10.45 - 14.10" },
+              { mapel: "SEJARAH INDONESIA", guru: "IBU ERNI", jam: "14.10 - 15.30" },
+              
+            ], 
+            Kamis: [
+              { mapel: "MATEMATIKA", guru: "IBU WIWIK", jam: "07.30 - 10.45" },
+              { mapel: "DASAR PROGLI", guru: "PAK FAISAL ", jam: "10.45 - 14.10" },
+              { mapel: "PENDIDIKAN PANCASILA", guru: "IBU RIA ", jam: "14.10 - 15.30" },
+              
+            ], 
+            Jumat: [
+              { mapel: "BAHASA INDONESIA", guru: "Pak ANANG", jam: "07.30 - 10.45" },
+              { mapel: "PAI", guru: "PAK USMAN", jam: "10.45 - 13.00" },
+              { mapel: "BK", guru: "IBU RIA", jam: "13.00 - 14.10" },
+              { mapel: "BAHASA JAWA", guru: "PAK JUN", jam: "14.10 - 15.30" },
+            ] },
+          3: { Senin: [
+            { mapel: "MM", guru: "BU WIWIK", jam: "08.15 - 12.30" },
+              { mapel: "B JAWA", guru: "PAK JUN", jam: "12.30 - 13.00" },
+              {mapel: "SENI BUDAYA", guru: "BU DEVI", jam: "13.00 - 14.50"},
+              {mapel: "BK", guru: "BU RIA", jam: "14.50 - 15.30"},
+            ],  
+          Selasa: [
+              { mapel: "PROGLI", guru: "Pak FAISAL", jam: "07.30 - 10.45" },
+              { mapel: "INFORMATIKA", guru: "PAK SANDY", jam: "10.45 - 14.10" },
+              { mapel: "B INGGRIS", guru: "BU WULAN", jam: "14.10 - 15.30" },
+          ], 
+          Rabu: [
+            { mapel: "PENJASKES", guru: "PAK SANDY", jam: "07.30 - 09.45" },
+              { mapel: "PAI", guru: "PAK USMAN", jam: "09.45 - 12.15" },
+              { mapel: "PROGLI", guru: "BU FAISAL", jam: "12.15 - 15.3O" },
+          ], 
+          Kamis: [
+            { mapel: "B INDOENSIA", guru: "PAK ANANG", jam: "07.30 - 10.30" },
+              { mapel: "PPKN", guru: "IBU RIA", jam: "10.45 - 12.15" },
+              { mapel: "B INGGRIS", guru: "BU WULAN", jam: "12.15 - 14.10" },
+             { mapel: "SENJARAH", guru: "BU ERNI", jam: "14.10 - 15.30" },
+          ], 
+          Jumat: [
+            { mapel: "PROGLI", guru: "PAK FAISAL", jam: "07.30 - 10.30" },
+              { mapel: "IPAS", guru: "PAK ANDIK", jam: "10.45 - 15.30" },
+          ] },
+        },
+        TKR: {
+          1: { Senin: [
+            { mapel: "PENJASKES", guru: "PAK SANDY", jam: "08.15 - 10.45" },
+              { mapel: "INFORMATIKA", guru: "PAK IMAM", jam: "10.45 - 14.10" },
+              { mapel: "BAHASA JAWA", guru: "Pak JUN", jam: "14.10 - 15.30" },
+            
+          ], 
+          Selasa: [
+              { mapel: "PLKR", guru: "Pak AGUS", jam: "07.30 - 12.15" },
+              { mapel: "BAHASA JEPANG", guru: "Ibu ENI", jam: "12.15 - 15.30" },
+          ],
+          Rabu: [
+            { mapel: "BAHASA INDONESIA", guru: "Pak ANANG", jam: "07.30 - 10.45" },
+              { mapel: "DASAR PROGLI", guru: "PAK ANDIN", jam: "10.45 - 15.30" },
+              
+          ], 
+          Kamis: [
+            { mapel: "PPKN", guru: "IBU RIA", jam: "07.30 - 09.00" },
+              { mapel: "SEJARAH INDOENSIA", guru: "Ibu ERNI", jam: "09.00 - 10.45" },
+              { mapel: "PROJEK IPAS", guru: "Pak Andik", jam: "10.45 - 15.30" },
+              
+          ], 
+          Jumat: [
+            { mapel: "MATEMATIKA", guru: "IBU WIWIK", jam: "07.30 - 10.30" },
+              { mapel: "SENI BUDAYA", guru: "Ibu DEVI", jam: "10.30 - 12.15" },
+              { mapel: "BK", guru: "IBU RIA", jam: "12.15 - 13.00" },
+              { mapel: "PAI", guru: "PAK USMAN", jam: "13.00 - 15.30" },
+             
+          ] },
+          2: { Senin: [
+            { mapel: "Pendidikan Agama", guru: "Pak Usman", jam: "08.15 - 10.45" },
+              { mapel: "DASAR PROGLI", guru: "PAK AGUS", jam: "10.45 - 15.30" },
+            
+          ], 
+            Selasa: [
+              { mapel: "INFORMATIKA", guru: "Pak IMAM", jam: "07.30 - 10.30" },
+              { mapel: "BAHASA JAWA", guru: "PAK JUN", jam: "10.45 - 12.15" },
+              { mapel: "PPKN", guru: "Pak YANUAR", jam: "12.15 - 14.10" },
+              { mapel: "BAHASA INGGRIS", guru: "Ibu YUNITA", jam: "14.10 - 15.30" },
+              
+            ], 
+            Rabu: [
+              { mapel: "MATEMATIKA", guru: "BU WIWIK", jam: "07.30 - 10.45" },
+              { mapel: "IPAS", guru: "PAK ANDIK", jam: "10.45 - 15.30" },
+            
+            ], 
+            Kamis: [
+              { mapel: "PROGLI", guru: "Pak AGUS", jam: "07.30 - 12.15" },
+              { mapel: "SENI BUDAYA", guru: "Ibu DEVI", jam: "12.15  - 14.10" },
+              { mapel: "BAHASA INGGRIS", guru: "BU YUNITA", jam: "14.10 - 15.30" },
+              
+            ], 
+            Jumat: [
+              { mapel: "PENJAS", guru: "Pak SANDY", jam: "07.30 - 09.45" },
+              { mapel: "BK", guru: "Ibu TYAS", jam: "09.45 - 10.30" },
+              { mapel: "SEJARAH INDONESIA", guru: "BU ERNI", jam: "10.45 - 12.15" },
+              { mapel: "B INDONESIA", guru: "PAK ANANG", jam: "12.15 - 15.30" },
+             
+              ] },
+            3: { Senin: [
+            { mapel: "IPAS", guru: "PAK ANDIK", jam: "08.15 - 13.00" },
+              { mapel: "BK", guru: "Ibu TYAS", jam: "13.00 - 14.10" },
+              { mapel: "SEJARAH", guru: "BU ERNI", jam: "14.10 - 15.30" },
+          ], 
+          Selasa: [
+              { mapel: "PROGLI", guru: "Pak HATTA", jam: "07.30 - 12.15" },
+              { mapel: "B IMDONESIA", guru: "PAK ANANG", jam: "12.15 - 15.30" },
+          ], 
+          Rabu: [
+            { mapel: "B INGRRIS", guru: "BU YUNITA", jam: "07.30 - 09.00" },
+              { mapel: "B JAWA", guru: "PAK JUN", jam: "09.00 - 10.30" },
+              { mapel: "PPKN", guru: "PAK YANUAR", jam: "10.45 - 12.15" },
+              { mapel: "INFORMATIKA", guru: "PAK DONI", jam: "12.15 - 15.30" },
+          ], 
+          Kamis: [
+            { mapel: "PENJASKES", guru: "PAK SANDY", jam: "07.30 - 09.45" },
+              { mapel: "SENI BUDAYA", guru: "IBU DEVI", jam: "09.45 - 10.30" },
+              { mapel: "B INGGRIS", guru: "BU YUNITA", jam: "10.30 - 13.00" },
+             { mapel: "PAI", guru: "Pak USMAN", jam: "13.00 - 15.30" },
+          ], 
+          Jumat: [
+            { mapel:"PROGLI", guru: "PAK HATTA", jam: "07.30 - 12.15" },
+              { mapel: "MM", guru: "BU WIWIK", jam: "12.15 - 15.30" },
+          ] },
+            },
+        Kuliner: {
+          1: { Senin: [
+            { mapel: "PROGLI", guru: "BU BELA", jam: "08.15 - 14.10" },
+              { mapel: "BK", guru: "Ibu TYAS", jam: "14.10 - 15.30" },
+
+          ], 
+          Selasa: [
+              { mapel: "INFORMATIKA", guru: "Pak BEKTI", jam: "07.30 - 10.45" },
+              { mapel: "IPAS", guru: "PAK EKO", jam: "10.45 - 15.30" },
+          ], 
+          Rabu: [
+            { mapel: "PROGLI", guru: "BU BELA", jam: "07.30 - 10.45" },
+              { mapel: "B JAWA", guru: "PAK JUN", jam: "10.45 - 12.15" },
+              { mapel: "SENI BUDAYA", guru: "BU DEVI", jam: "12.15 - 14.10" },
+              { mapel: "B INGGRIS", guru: "Ibu WULAN", jam: "14.10 - 15.30" },
+          ], 
+          Kamis: [
+            { mapel: "MATEMTIKA", guru: "BU SETYO", jam: "07.30 - 10.30" },
+              { mapel: "PAI", guru: "IBU SILVI", jam: "10.45 - 13.00" },
+              { mapel: "PENJASKES", guru: "Pak INDRA", jam: "13.00 - 15.30" },
+             ,
+          ], 
+          Jumat: [
+            { mapel: "B INGGRIS", guru: "BU WULAN", jam: "07.30 - 09.00" },
+              { mapel: "B INDO", guru: "PAK CANDRA", jam: "09.00 - 12.15" },
+              { mapel: "PPKN", guru: "Pak YANUAR", jam: "12.15 - 14.10" },
+              { mapel: "SEJARAH INDONESIA", guru: "Ibu ERNI", jam: "14.10 - 15.30" },
+          ] },
+          2: { Senin: [
+            { mapel: "B INGGRIS", guru: "BU WULAN", jam: "08.15 - 09.45" },
+              { mapel: "SEJARAH INDONESIA", guru: "Ibu WINDY", jam: "09.45 - 11.30" },
+              { mapel: "PPKN", guru: "Pak YANUAR", jam: "11.30- 13.00" },
+              { mapel: "PAI", guru: "Ibu SILVI", jam: "13.00 - 15.30" },
+          ], 
+            Selasa: [
+              { mapel: "PROGLI", guru: "BU DERA", jam: "07.30 - 14.1O" },
+              { mapel: "SENI BUDAYA", guru: "BU DEVI", jam: "14.10 - 15.30" },
+            ], 
+            Rabu: [
+              { mapel: "INFORMATIKA", guru: "Pak ANGGA", jam: "07.30 - 10.45" },
+              { mapel: "PROGLI", guru: "IBU DERA", jam: "10.45 - 14.10" },
+              { mapel: "B JAWA ", guru: "Pak JUN", jam: "14.10 - 15.30" },
+            ], 
+            Kamis: [
+              { mapel: "PENJAS", guru: "Pak INDRA", jam: "07.30 - 09.45" },
+              { mapel: "B INGGRIS", guru: "Ibu WULAN", jam: "09.45 - 11.30" },
+              { mapel: "BK", guru: "BU TYAS", jam: "11.30 - 12.15" },
+              { mapel: "B INDONESIA", guru: "PAK CANDRA", jam: "12.15 - 15.30" },
+            ], 
+            Jumat: [
+              { mapel: "MATEMATIKA", guru: "BU SETYO", jam: "07.30 - 10.45" },
+              { mapel: "IPAS", guru: "PAK EKO", jam: "10.45 - 15.30" },
+           ] },
+          3: { Senin: [
+            { mapel: "Pendidikan Agama", guru: "Pak SILVI", jam: "08.15 - 10.45" },
+              { mapel: "B INGRIS", guru: "Ibu WULAN", jam: "10.45 - 12.15" },
+              { mapel: "INFORMATIKA", guru: "Pak BEKTI", jam: "12.15 - 15.30" },
+          ], 
+            Selasa: [
+              { mapel: "B INDONESIA", guru: "Pak CANDRA", jam: "07.30 - 10.45" },
+              { mapel: "SENI BUDAYA", guru: "Ibu DEVI", jam: "10.45 - 12.15" },
+              { mapel: "SEJARAH INDONESIA", guru: "BU WINDY", jam: "13.15 - 14.10" },
+              { mapel: "B JAWA", guru: "PAK JUN", jam: "14.10 - 15.30" },
+            ], 
+            Rabu: [
+              { mapel: "IPAS", guru: "Pak DODY", jam: "07.30 - 12.15" },
+              { mapel: "MATEMATIKA", guru: "Ibu SETYO", jam: "12.15 - 15.30" },
+            ], 
+            Kamis: [
+              { mapel: "PROGLI", guru: "PBU ANIS", jam: "07.30 - 14.10" },
+              { mapel: "PPKN", guru: "PAK YANUAR", jam: "14.10 - 15.30" },
+            ], 
+            Jumat: [
+              { mapel: "PENJASKES", guru: "PAK INDRA", jam: "07.30 - 09.45" },
+              { mapel: "B INGGRIS", guru: "BU WULAN", jam: "09.45 - 11.30" },
+              { mapel: "BK", guru: "Pak AMIN", jam: "11.30 - 12.15" },
+              { mapel: "PROGLI", guru: "BU ANIS", jam: "12.15 - 15.309" },
+            ] },
+        }
+      },
+      11: {
+        TKJ: {
+          1: { Senin: [
+            { mapel: "TJKN", guru: "Pak ADI", jam: "08.15 - 13.00" },
+              { mapel: "B INDO", guru: "Ibu IKE", jam: "13.00 - 15.30" },
+          ], 
+            Selasa: [,
+              { mapel: "PPJ", guru: "BU DIANA", jam: "07.30 - 10.45" },
+              { mapel: "B INGGRIS", guru: "PAK ALI", jam: "10.45 - 13.30" },
+              { mapel: "PPKN", guru: "Pak YANUAR", jam: "13.30 - 15.30" },
+            ], 
+            Rabu: [
+              { mapel: "ASJ", guru: "Pak DONI", jam: "07.30 - 10.30" },
+              { mapel: "SEJARAH", guru: "Ibu WINDY", jam: "10.30 - 12.15" },
+              { mapel: "B JEPANG", guru: "BU ENI", jam: "12.15 - 15.30" },
+            ], 
+            Kamis: [
+              { mapel: "MM", guru: "PaK SOJU", jam: "07.30 - 09.45" },
+              { mapel: "BK", guru: "PAK AMIN", jam: "09.45 - 10.30" },
+              { mapel: "PKPJ", guru: "Pak DONI", jam: "10.30 - 14.10" },
+              { mapel: "PENJAS", guru: "PAK SANDY", jam: "14.10 - 15.30" },
+            ],
+            Jumat: [
+              { mapel: "PKK", guru: "Pak NASIKIN", jam: "07.30 - 10.45" },
+              { mapel: "B JAWA", guru: "Ibu RISKA", jam: "10.45 - 13.00" },
+              { mapel: "PAI", guru: "BU ABID", jam: "13.00 - 15.30" },
+            ] },
+          2: { Senin: [
+            { mapel: "MM", guru: "Pak SOJU", jam: "07.30 - 10.45" },
+              { mapel: "B INDO", guru: "Ibu IKE", jam: "10.45 - 13.00" },
+              { mapel: "ABID", guru: "BU ABID", jam: "13.00 - 15.30" },
+          ], 
+            Selasa: [
+              { mapel: "PPJ", guru: "Pak ADI", jam: "07.30 - 10.45" },
+              { mapel: "PKK", guru: "PAK NASIKIN", jam: "10.45 - 14.50" },
+              { mapel: "BK", guru: "Pak AMIN", jam: "14.50 - 15.30" },
+            ], 
+            Rabu: [
+              { mapel: "TJKN", guru: "Pak ADI", jam: "07.30 - 12.15" },
+              { mapel: "B JAWA", guru: "Ibu RISKA", jam: "12,15 - 14.10" },
+              { mapel: "PENJASKES", guru: "Pak SANDY", jam: "14.10 - 15.30" },
+            ], 
+            Kamis: [
+              { mapel: "ASJ", guru: "Pak DONI", jam: "07.30 - 10.45" },
+              { mapel: "B INGGRIS", guru: "Ibu Nita", jam: "10.45 - 12.15" },
+              { mapel: "B JEPANG", guru: "BU ENI", jam: "12.15 - 15.30" },
+            ], 
+            Jumat: [
+              { mapel: "PKPJ", guru: "Pak ATMA", jam: "07.30 - 10.45" },
+              { mapel: "SEJARAH INDONESIA", guru: "Ibu WINDY", jam: "10.45 - 12.15" },
+              { mapel: "PPKN", guru: "BU BINTI", jam: "12.15 - 14.10" },
+              { mapel: "B INGGRIS", guru: "PAK ALI", jam: "14.10 - 15.30" },
+            ] },
+          3: { Senin: [
+            { mapel: "Pendidikan Agama", guru: "BU ABID", jam: "08.15 - 10.45" },
+              { mapel: "B INGGRIS", guru: "PAK ALI", jam: "10.45 - 12.15" },
+              { mapel: "SEJARAH", guru: "BU WINDY", jam: "12.15 - 14.10" },
+              { mapel: "PENJAS", guru: "PAK SANDY", jam: "14.10 - 15.30" },
+          ], 
+            Selasa: [
+              { mapel: "ASJ", guru: "Pak BOBY", jam: "07.30 - 10.45" },
+              { mapel: "TJKN", guru: "PAK BOBY", jam: "10.45 - 15.30" },
+            ], 
+            Rabu: [
+              { mapel: "MM", guru: "Pak SOJU", jam: "07.30 - 09.45" },
+              { mapel: "B JAWA", guru: "Ibu RISKA", jam: "09.45 - 11.30" },
+              { mapel: "PKK", guru: "Pak NASIKIN", jam: "11.30 - 15.30" },
+            ], 
+            Kamis: [
+              { mapel: "B INGGRIS", guru: "Pak Ali", jam: "07.00 - 09.45" },
+              { mapel: "BK", guru: "PAK BAGUS", jam: "09.45 - 10.30" },
+              { mapel: "B INDO", guru: "BU RISKI", jam: "10.30 - 12.15" },
+              { mapel: "PKPJ", guru: "PAK BEKTI", jam: "12.15 - 15.30" },
+            ], 
+            Jumat: [
+              { mapel: "B JEPANG", guru: "BU ENI", jam: "07.30 - 10.45" },
+              { mapel: "PPKN", guru: "Ibu RIA", jam: "10.45 - 12.15" },
+              { mapel: "PPJ", guru: "Pak BEKTI", jam: "12.15 - 15.30" },
+            ] }
+        },
+      TPTU: {
+          1: { Senin: [
+            { mapel: "SIR", guru: "Pak ADI PRO", jam: "08.30 - 13.00" },
+              { mapel: "MTK", guru: "PAK BAS", jam: "13.00 - 15.30" },
+          ], 
+            Selasa: [
+              { mapel: "BAHASA JEPANG", guru: "IBU ENI", jam: "07.30 - 10.45" },
+              { mapel: "BAHASA JAWA", guru: "Ibu RISKA", jam: "10.45 - 12.15" },
+              { mapel: "PPKN", guru: "BU BINTI", jam: "12.15 - 14.10" },
+              { mapel: "PENJAS", guru: "PAK SANDY", jam: "14.10 - 15.30" },
+            ], 
+            Rabu: [
+              { mapel: "SEJARAH INDONESIA", guru: "BU WINDY ", jam: "07.30 - 09.00" },
+              { mapel: "KRTU", guru: "PAK FAISAL", jam: "09.00 - 12.15" },
+              { mapel: "SPA", guru: "Pak ADI PRO", jam: "12.15 - 15.30" },
+              
+            ], 
+            Kamis: [
+              { mapel: "BAHASA INGGRIS", guru: "BU WULAN", jam: "07.30 - 09.00" },
+              { mapel: "BAHASA INDONESIA", guru: "Ibu IKE", jam: "09.00 - 11.30" },
+              { mapel: "PKW", guru: "Pak Andik", jam: "11.30 - 15.30" },
+              
+            ], 
+            Jumat: [
+              { mapel: "SITU", guru: "Pak ADI PRO", jam: "07.30 - 10.45" },
+              { mapel: "PAI", guru: "Ibu ABID", jam: "10.45 - 13.00" },
+              { mapel: "BK", guru: "Pak AMIN", jam: "13.00 - 14.10" },
+              { mapel: "BAHASA INGGRIS", guru: "Ibu WULAN", jam: "14.10 - 15.30" },
+              
+            ] },
+          2: { Senin: [
+            { mapel: "BAHASA INDONESIA", guru: "BU IKE", jam: "08.15 - 10.45" },
+              { mapel: "MATEMATIKA", guru: "PAK BASS", jam: "10.45 - 13.00" },
+              { mapel: "BK", guru: "Pak AMIN", jam: "13.00 - 14.10" },
+              { mapel: "BAHASA JAWA", guru: "Ibu RISKA", jam: "14.10 - 15.30" },
+          ],
+            Selasa: [
+              { mapel: "PPKN", guru: "IBU BINTI", jam: "07.30 - 09.00" },
+              { mapel: "PENJAS", guru: "PAK SANDY", jam: "09.00 - 10.45" },
+              { mapel: "SIR", guru: "Pak ADI PRO", jam: "10.45 - 15.30" },
+            
+            ], 
+            Rabu: [
+              { mapel: "BAHASA INGGRIS", guru: "BU WULAN", jam: "07.30 - 09.00" },
+              { mapel: "PAI", guru: "Ibu ABID", jam: "09.00 - 11.30" },
+              { mapel: "PKK", guru: "Pak ANDIK", jam: "11.30 - 15.30" },
+              
+            ], 
+            Kamis: [
+              { mapel: "SITU", guru: "Pak FAIZ", jam: "07.30 - 10.45" },
+              { mapel: "KRTU", guru: "PAK FAIZ", jam: "10.45 - 14.10" },
+              { mapel: "BAHASA INGGRIS", guru: "BU WULAN", jam: "14.10 - 15.00" },
+             
+            ], 
+            Jumat: [
+              { mapel: "SPA", guru: "Pak FAIZ", jam: "07.30 - 10.45" },
+              { mapel: "BAHASA JEPANG", guru: "Ibu ENI", jam: "10.45 - 14.10" },
+              { mapel: "SEJARAH", guru: "BU WINDY", jam: "14.10 - 15.30" },
+            ] }
+          },
+        TKR: {
+          1: { Senin: [
+            { mapel: "PAI", guru: "BU LULUK", jam: "08.15 - 10.45" },
+              { mapel: "PCKR", guru: "PAK HATTA", jam: "10.45 - 15.30" },
+             
+          ], 
+            Selasa: [
+              { mapel: "PLKR", guru: "Pak AGUS", jam: "07.30 - 12.15" },
+              { mapel: "BAHASA JEPANG", guru: "Ibu ENI", jam: "12.15 - 15.30" },
+              
+            ], 
+            Rabu: [
+              { mapel: "BAHASA INDONESIA", guru: "BU IKE", jam: "07.30 - 09.45" },
+              { mapel: "BAHASA INGGRIS", guru: "PAK ALI", jam: "09.45 - 11.30" },
+              { mapel: "PKK", guru: "Pak HATTA", jam: "11.30 - 15.30" },
+              
+            ], 
+            Kamis: [
+              { mapel: "PMKR", guru: "Pak ADIAN ", jam: "07.30 - 12.15" },
+              { mapel: "BAHASA INGGRIS", guru: "PAK ALI", jam: "12.15 - 14.10" },
+              { mapel: "SEJARAH", guru: "BU WINDY", jam: "14.10 - 15.30" },
+             
+            ], 
+            Jumat: [
+              { mapel: "MATEMATIKA", guru: "Pak SOJU", jam: "07.30 - 09.45" },
+              { mapel: "BK", guru: "PAK AMIN", jam: "09.45 - 10.45" },
+              { mapel: "PPKN", guru: "BU BINTI", jam: "10.45 - 12.15" },
+              { mapel: "BAHASA JAWA", guru: "PAK JUN", jam: "12.15 - 14.10" },
+              { mapel: "PENJAS", guru: "PAK SANDY", jam: "14.10 - 15.30" },
+            ] },
+          2: { Senin: [
+            { mapel: "PKK", guru: "Pak ALIF", jam: "08.15 - 12.15" },
+              { mapel: "BAHASA JEPANG", guru: "Ibu ENI", jam: "12.15 - 15.30" },
+              
+          ], 
+            Selasa: [
+              { mapel: "PENJAS", guru: "Pak SANDY", jam: "07.30 - 09.00" },
+              { mapel: "BAHASA INGGRIS", guru: "PAK ALI", jam: "09.00 - 10.45" },
+              { mapel: "BAHASA INDOENSIA", guru: "IBU IKE", jam: "10.45 - 13.00" },
+              { mapel: "PAI", guru: "Ibu LULUK", jam: "13.00 - 15.30" },
+              
+            ], 
+            Rabu: [
+              { mapel: "PLKR", guru: "Pak ANDIKA", jam: "07.30 - 12.15" },
+              { mapel: "BAHASA INGGRIS", guru: "PAK ALI", jam: "12.15 - 14.10" },
+              { mapel: "PPKN", guru: "BU BINTI", jam: "14.10 - 15.30" },
+              
+            ], 
+            Kamis: [
+              { mapel: "BK", guru: "Pak AMIN", jam: "07.30 - 08.15" },
+              { mapel: "MATEMATIKA", guru: "Ibu PENY", jam: "08.15 - 10.45" },
+              { mapel: "PCKR", guru: "Pak HATTA", jam: "10.45 - 15.30" },
+             
+            ], 
+            Jumat: [
+              { mapel: "SEJARAH", guru: "BU WINDY", jam: "07.30 - 09.00" },
+              { mapel: "BAHASA JAWA", guru: "PAK JUN", jam: "09.00 - 10.45" },
+              { mapel: "PMKR", guru: "Pak ULFIAN", jam: "10.45 - 15.30" },
+             
+            ] }
+          },  
+        Kuliner: {
+          1: { Senin: [
+            { mapel: "PMI", guru: "BU DINI", jam: "08.15 - 14.10" },
+              { mapel: "BK", guru: "PAK BAGUS", jam: "14.10 - 15.30" },
+              
+          ], 
+            Selasa: [
+              { mapel: "PKW", guru: "BU ZIAH", jam: "07.30 - 11.30" },
+              { mapel: "BAHASA INDONESIA", guru: "BU RIZKY", jam: "11.30 - 14.10 " },
+              { mapel: "BAHASA INGGRIS", guru: "Pak ALI", jam: "14.10 - 15.30" },
+              
+            ], 
+            Rabu: [
+              { mapel: "BAHASA INGGRIS", guru: "Pak Ali", jam: "07.30 - 09.00" },
+              { mapel: "PM", guru: "Ibu NANDA", jam: "09.00 - 12.15" },
+              { mapel: "MAPEL PILIHAN", guru: "BU BELLA", jam: "12.15 - 15.30" },
+          ],
+            Kamis: [
+              { mapel: "BAHASA JAWA", guru: "BU RISKA", jam: "07.30 - 09.00" },
+              { mapel: "PPKN", guru: "Ibu RIA", jam: "09.00 - 10.45" },
+              { mapel: "PPB", guru: "BU AFIF", jam: "10.45 - 15.30" },
+             
+            ], 
+            Jumat: [
+              { mapel: "PAI", guru: "BU LULUK", jam: "07.30 - 09.45" },
+              { mapel: "MTK", guru: "PAK BAS", jam: "09.45 - 12.15" },
+              { mapel: "SEJARAH", guru: "BU WINDY", jam: "12.15 - 14.10" },
+              { mapel: "PENJAS", guru: "PAK INDRA", jam: "14.10 - 15.30" },
+             
+            ] },
+          2: { Senin: [
+            { mapel: "PKW", guru: "BU ZIAH", jam: "08.15 - 12.15" },
+              { mapel: "BK", guru: "PAK BAGUS", jam: "12.15 - 13.00" },
+              { mapel: "PAI", guru: "BU LULUK", jam: "13.00 - 15.30" },
+              
+          ], 
+            Selasa: [
+              { mapel: "PMI", guru: "Pak BIMA ", jam: "07.30 - 14.10" },
+              { mapel: "PENJAS", guru: "PAK INDRA", jam: "14.10 - 15.30" },
+              
+            ], 
+            Rabu: [
+              { mapel: "MAPIL", guru: "BU ANIS", jam: "07.30 - 10.45" },
+              { mapel: "PPB", guru: "Ibu AFIF", jam: "10.45 - 15.30" },
+              
+            ], 
+            Kamis: [
+              { mapel: "SEJARAH", guru: "BU WINDY", jam: "07.30 - 09.00" },
+              { mapel: "PM", guru: "Ibu NANDA", jam: "09.00 - 12.15" },
+              { mapel: "PPKN", guru: "BU RIA", jam: "12.15 - 14.10" },
+              { mapel: "BAHASA INGGRIS", guru: "PAK ALI", jam: "14.10 - 15.00" },
+              
+            ], 
+            Jumat: [
+              { mapel: "MATEMATIKA", guru: "Pak BAS", jam: "07.30 - 09.45" },
+              { mapel: "BAHASA JAWA", guru: "Ibu RISKA", jam: "09.45 - 11.30" },
+              { mapel: "BAHASA INGGRIS", guru: "Pak ALI", jam: "11.30 - 13.00" },
+              { mapel: "BAHASA INDONESIA", guru: "Ibu RISKI", jam: "13.00 - 15.30" },
+            ] },
+          3: { Senin: [
+            { mapel: "Pendidikan Agama", guru: "Pak Ali", jam: "08.15 - 07.45" },
+              { mapel: "Simulasi Digital", guru: "Ibu Nita", jam: "07.45 - 08.30" },
+              { mapel: "Jaringan Dasar", guru: "Pak Andi", jam: "08.30 - 09.15" },
+              { mapel: "PPKN", guru: "Ibu Sri", jam: "09.15 - 10.00" },
+              { mapel: "Bahasa Jawa", guru: "Ibu Rina", jam: "10.00 - 10.45" },
+          ], 
+            Selasa: [
+              { mapel: "Pendidikan Agama", guru: "Pak Ali", jam: "07.30 - 07.45" },
+              { mapel: "Simulasi Digital", guru: "Ibu Nita", jam: "07.45 - 08.30" },
+              { mapel: "Jaringan Dasar", guru: "Pak Andi", jam: "08.30 - 09.15" },
+              { mapel: "PPKN", guru: "Ibu Sri", jam: "09.15 - 10.00" },
+              { mapel: "Bahasa Jawa", guru: "Ibu Rina", jam: "10.00 - 10.45" },
+            ], 
+            Rabu: [
+              { mapel: "Pendidikan Agama", guru: "Pak Ali", jam: "07.30 - 07.45" },
+              { mapel: "Simulasi Digital", guru: "Ibu Nita", jam: "07.45 - 08.30" },
+              { mapel: "Jaringan Dasar", guru: "Pak Andi", jam: "08.30 - 09.15" },
+              { mapel: "PPKN", guru: "Ibu Sri", jam: "09.15 - 10.00" },
+              { mapel: "Bahasa Jawa", guru: "Ibu Rina", jam: "10.00 - 10.45" },
+            ], 
+            Kamis: [
+              { mapel: "Pendidikan Agama", guru: "Pak Ali", jam: "07.30 - 07.45" },
+              { mapel: "Simulasi Digital", guru: "Ibu Nita", jam: "07.45 - 08.30" },
+              { mapel: "Jaringan Dasar", guru: "Pak Andi", jam: "08.30 - 09.15" },
+              { mapel: "PPKN", guru: "Ibu Sri", jam: "09.15 - 10.00" },
+              { mapel: "Bahasa Jawa", guru: "Ibu Rina", jam: "10.00 - 10.45" },
+            ], 
+            Jumat: [
+              { mapel: "Pendidikan Agama", guru: "Pak Ali", jam: "07.30 - 07.45" },
+              { mapel: "Simulasi Digital", guru: "Ibu Nita", jam: "07.45 - 08.30" },
+              { mapel: "Jaringan Dasar", guru: "Pak Andi", jam: "08.30 - 09.15" },
+              { mapel: "PPKN", guru: "Ibu Sri", jam: "09.15 - 10.00" },
+              { mapel: "Bahasa Jawa", guru: "Ibu Rina", jam: "10.00 - 10.45" },
+            ] }
+          }
+        },
+
+      12: {
+        TKJ: {
+          1: { Senin: [
+            { mapel: "BK", guru: "Pak BAGUS ", jam: "08.15 - 09.00" },
+              { mapel: "KJ", guru: "PAK BOBY ", jam: "09.00 - 15.30" },
+             
+          ], 
+            Selasa: [
+              { mapel: "MTK", guru: "Pak SOJU", jam: "07.30 - 10.45" },
+              { mapel: "ASJ", guru: "PAK TINO ", jam: "10.45 - 15.30" },
+              
+            ], 
+            Rabu: [
+              { mapel: "PKK", guru: "Pak NASIKIN", jam: "07.30 - 11.30" },
+              { mapel: "PKN", guru: "Ibu BINTI", jam: "11.30 - 13.00" },
+              { mapel: "PAI", guru: "BU ABID ", jam: "13.00 - 15.30" },
+        
+            ], 
+            Kamis: [
+              { mapel: "BAHASA INGGRIS", guru: "BU ATIK", jam: "07.30 - 09.00" },
+              { mapel: "PKPJ", guru: "PAK IMAM", jam: "09.00 - 15.30" },
+              
+            ], 
+            Jumat: [
+              { mapel: "BAHASA JAWA", guru: "IBU RISKA", jam: "07.30 - 09.00" },
+              { mapel: "BAHASA INGGRIS", guru: "Ibu ATIK", jam: "09.00 - 10.45" },
+              { mapel: "MTK", guru: "Pak SOJU", jam: "10.45 - 13.00" },
+              { mapel: "BAHASA INDONESIA", guru: "PAK CANDRA", jam: "13.00 - 15.30" },
+            
+            ] },
+          2: { Senin: [
+            { mapel: "PKPJ", guru: "Pak ATMA ", jam: "08.15 - 14.50" },
+              { mapel: "BK", guru: "Ibu AYU", jam: "14.50 - 15.30" },
+              
+          ], 
+            Selasa: [
+              { mapel: "BAHASA INGGRIS", guru: "IBU ATIK", jam: "07.30 - 10.45" },
+              { mapel: "MTK", guru: "PAK SOJU", jam: "10.45 - 13.00" },
+              { mapel: "BAHASA INDONESIA", guru: "Pak CANDRA", jam: "13.00 - 15.30" },
+              
+            ], 
+            Rabu: [
+              { mapel: "ASJ", guru: "Pak TINO", jam: "07.30 - 12.15" },
+              { mapel: "MTK", guru: "Ibu WIWIK", jam: "12.15 - 15.30" },
+             
+            ], 
+            Kamis: [
+              { mapel: "PPK", guru: "Pak NASIKIN", jam: "07.30 - 11.30" },
+              { mapel: "PPKN", guru: "Ibu BINTI", jam: "11.30 - 13.00" },
+              { mapel: "PAI", guru: "BU ABID", jam: "13.00 - 15.30" },
+             
+            ], 
+            Jumat: [
+              { mapel: "KJ", guru: "Pak ADI", jam: "18.15 - 14.10" },
+              { mapel: "BAHASA JAWA", guru: "Ibu RISKA", jam: "14.10 - 15.30" },
+             
+            ] },
+          3: { Senin: [
+              { mapel: "BK", guru: "BU AYU", jam: "08.15 - 09.00" },
+              { mapel: "KJ", guru: "Ibu DIANA", jam: "09.00 - 15.30" },
+              
+          ], 
+            Selasa: [
+              { mapel: "PKK", guru: "Pak DONI", jam: "07.30 - 11.30" },
+              { mapel: "BAHASA INGGRIS", guru: "Ibu ATIK", jam: "11.30 - 13.00" },
+              { mapel: "MTK", guru: "Pak SOJU", jam: "13.00 -15.30" },
+              
+            ], 
+            Rabu: [
+              { mapel: "NAHASA INGGRIS", guru: "BU ATIK", jam: "07.30 - 09.00" },
+              { mapel: "PPKN", guru: "PAK YANUAR", jam: "09.00 - 10.45" },
+              { mapel: "ASJ", guru: "Pak BOBY", jam: "10.45 - 15.30" },
+             
+            ], 
+            Kamis: [
+              { mapel: "BAHASA INDONESIA", guru: "IBU RISKI", jam: "07.30 - 09.45" },
+              { mapel: "PAI", guru: "Ibu ABID", jam: "09.45 - 12.15" },
+              { mapel: "MTK", guru: "Ibu SETYO", jam: "12.15 - 14.10" },
+              { mapel: "BAHASA JAWA", guru: "Ibu RISKA", jam: "14.10 - 15.30" },
+              
+            ], 
+            Jumat: [
+              { mapel: "PKPJ", guru: "Pak DONI", jam: "07.30 - 14.10" },
+              { mapel: "MTK", guru: "Ibu Nita", jam: "14.10 - 15.30" },
+              
+            ] }
+          },
+        TPTU: {
+          1: { Senin: [
+            { mapel: "PPKN", guru: "BU BINTI", jam: "08.15 - 09.45" },
+              { mapel: "BK", guru: "Ibu AYU", jam: "09.45 - 10.45" },
+              { mapel: "KRTU", guru: "Pak FAIZ ", jam: "10.45 - 15.30" },
+             
+          ], 
+            Selasa: [
+              { mapel: "SIR", guru: "Pak SIGIT", jam: "07.30 - 12.15" },
+              { mapel: "SPA", guru: "PAK FAIZ", jam: "12.15 - 15.30" },
+              
+            ], 
+            Rabu: [
+              { mapel: "SITU", guru: "Pak ADI PRO", jam: "07.30 - 12.15" },
+              { mapel: "BAHASA INGGRIS", guru: "PAK BAGUS", jam: "12.15 - 15.30" },
+             
+            ], 
+            Kamis: [
+              { mapel: "PKK", guru: "Pak ANDIK", jam: "07.30 - 11.30" },
+              { mapel: "BAHASA JAWA", guru: "PAK JUN", jam: "11.30 - 13.00" },
+              { mapel: "PAI", guru: "Ibu SILVI", jam: "13.00 - 15.30" },
+             
+            ], 
+            Jumat: [
+              { mapel: "MTK", guru: "BU PENI ", jam: "07.30 - 09.45" },
+              { mapel: "BAHASA INDONESIA", guru: "Ibu IKE", jam: "09.45 - 12.15" },
+              { mapel: "BAHASA JEPANG", guru: "Pak ALIF", jam: "12.15 - 15.30" },
+              
+            ] },
+          2: { Senin: [
+            { mapel: "PKK", guru: "Pak ANDIK", jam: "08.15 - 12.15" },
+              { mapel: "BAHASA JAWA", guru: "Ibu RISKA", jam: "12.15 - 14.10" },
+              { mapel: "PPKN", guru: "BU BINTI", jam: "14.10 - 15.30" },
+             
+          ], 
+            Selasa: [
+              { mapel: "KRTU", guru: "Pak FAIZ", jam: "07.30 - 12.15" },
+              { mapel: "BAHASA JEPANG", guru: "PAK ALIF", jam: "12.15 - 15.30" },
+              
+            ], 
+            Rabu: [
+              { mapel: "SIR", guru: "Pak SIGIT", jam: "07.30 - 12.15" },
+              { mapel: "SPA", guru: "Pak FAIZ", jam: "12.15 - 15.30" },
+              
+            ], 
+            Kamis: [
+              { mapel: "BAHASA INGGRIS", guru: "Pak BAGUS", jam: "07.30 - 10.45" },
+              { mapel: "SITU", guru: "Pak ADI PRO", jam: "10.45 - 15.30" },
+              
+            ], 
+            Jumat: [
+              { mapel: "BAHASA INDONESIA", guru: "Ibu Ike", jam: "07.30 - 09.45" },
+              { mapel: "PAI", guru: "Ibu SILVI", jam: "09.45 - 12.45" },
+              { mapel: "BK", guru: "Pak BAGUS", jam: "12.45 - 13.00" },
+              { mapel: "MATEMATIKA", guru: "Ibu PENI", jam: "13.00 - 15.30" },
+            
+           
+            ] }
+          },
+        TKR: {
+          1: { Senin: [
+            { mapel: "MTK", guru: "Ibu PENI ", jam: "08.15 - 09.45" },
+              { mapel: "PAI", guru: "Ibu SILVI ", jam: "09.45 - 13.00" },
+              { mapel: "BK", guru: "Pak BAGUS", jam: "13.00 - 14.10" },
+              { mapel: "BAHASA INGGRIS", guru: "Ibu YUNITA", jam: "14.10 - 15.30" },
+              
+          ], 
+            Selasa: [
+              { mapel: "BAHASA JAWA", guru: "Ibu RISKA ", jam: "07.30 - 09.00" },
+              { mapel: "PMKR", guru: "Pak ULFIAN", jam: "09.00 - 15.30" },
+              
+            ], 
+            Rabu: [
+              { mapel: "PPKN", guru: "Ibu Binti", jam: "07.30 - 09.00" },
+              { mapel: "PKK", guru: "Pak Alif", jam: "09.00 - 13.00" },
+              { mapel: "BAHASA INDONESIA", guru: "Ibu IKE", jam: "13.00 - 15.30" },
+              
+            ], 
+            Kamis: [
+              { mapel: "BAHASA INGGRIS", guru: "BU YUNITA", jam: "07.30 - 09.00" },
+              { mapel: "PCKR", guru: "Pak ALIF", jam: "09.00 - 15.30" }
+            ], 
+            Jumat: [
+              { mapel: "PLKR", guru: "Pak ANDIKA ", jam: "07.30 - 12.15" },
+              { mapel: "BAHASA JEPANG", guru: "Pak ADI PRO", jam: "12.15 - 15.30" },
+              
+            ] },
+          2: { Senin: [
+            { mapel: "BAHASA INGGRIS", guru: "Ibu YUNITA ", jam: "08.15 - 11.30" },
+              { mapel: "PK&KWU", guru: "Pak HENDRIK ", jam: "11.30 - 15.30" },
+              
+          ], 
+            Selasa: [
+              { mapel: "BAHASA JAWA", guru: "Ibu RISKA", jam: "07.30 - 09.00" },
+              { mapel: "PMKR", guru: "Pak ULFIAN", jam: "09.00 - 15.30" },
+              
+            ], 
+            Rabu: [
+              { mapel: "PLKR", guru: "Pak AGUS", jam: "07.30 - 12.15" },
+              { mapel: "BK", guru: "Pak BAGUS", jam: "12.15 - 13.00" },
+              { mapel: "PAI", guru: "Ibu SILVI", jam: "13.00 - 15.30" },
+              
+            ], 
+            Kamis: [
+              { mapel: "BAHASA JEPANG", guru: "Pak ASI PRO", jam: "07.30 - 10.45" },
+              { mapel: "MTK", guru: "PAK SOJU ", jam: "10.45 - 13.00" },
+              { mapel: "BAHASA INDONESIA", guru: "Ibu RISKI", jam: "13.00 - 15.30" },
+              
+            ], 
+            Jumat: [
+              { mapel: "KJ", guru: "Pak ADI", jam: "07.30 - 14.10" },
+              { mapel: "BAHASA JAWA", guru: "Ibu RISKA", jam: "14.10 - 15.30" },
+              
+            ] }
+          },
+        Kuliner: {
+          1: { Senin: [
+            { mapel: "PPB", guru: "Ibu DERA", jam: "08.15 - 13.00" },
+              { mapel: "BAHASA INDDONESIA", guru: "Ibu RISKI", jam: "13.00 - 15.30" },
+              
+          ], 
+            Selasa: [
+              { mapel: "PPKN", guru: "Pak YANUAR", jam: "07.30 - 09.00" },
+              { mapel: "BAHASA JAWA", guru: "Ibu RISKA", jam: "09.00 - 10.45" },
+              { mapel: "PM", guru: "Ibu NIA", jam: "10.45 - 15.30" },
+              
+            ], 
+            Rabu: [
+              { mapel: "PM", guru: "Ibu DINI", jam: "07.30 - 15.30" },
+              
+            ], 
+            Kamis: [
+              { mapel: "MAPIL", guru: "Ibu BELLA", jam: "07.30 - 10.45" },
+              { mapel: "MTK", guru: "Pak BAS", jam: "10.45 - 13.00" },
+              { mapel: "PAI", guru: "Ibu SILVI", jam: "13.00 - 15.30" },
+              
+            ], 
+            Jumat: [
+              { mapel: "PKK", guru: "IBU ZIAH", jam: "07.30 - 11.30" },
+              { mapel: "BK", guru: "Ibu AYU", jam: "11.30 - 12.15" },
+              { mapel: "BAHASA INGGRIS", guru: "Ibu AYU", jam: "12.15 - 15.30" },
+              
+            ] },
+          2: { Senin: [
+            { mapel: "PKK", guru: "Ibu ANIS", jam: "08.15 - 12.15" },
+              { mapel: "BAHASA INGGRIS", guru: "Ibu YUNITA", jam: "12.15 - 14.10" },
+              { mapel: "PPKN", guru: "Pak YANUAR ", jam: "14.10 - 15.30" },
+              
+          ], 
+            Selasa: [
+              { mapel: "BAHASA INDONESIA", guru: "Ibu RISKI ", jam: "07.30 - 09.45" },
+              { mapel: "PAI", guru: "Ibu LULUK", jam: "09.45 - 12.15" },
+              { mapel: "MAPIL", guru: "Ibu BELLA", jam: "12.15 - 15.30" },
+             
+            ], 
+            Rabu: [
+              { mapel: "BAHASA JAWA", guru: "Ibu RISKA ", jam: "07.30 - 09.00" },
+              { mapel: "BAHASA INGGRIS", guru: "Ibu YUNITA ", jam: "09.00 - 10.45" },
+              { mapel: "PM", guru: "Ibu NIA ", jam: "10.45 - 15.30" },
+             
+            ], 
+            Kamis: [
+              { mapel: "MTK", guru: "Pak BASS", jam: "07.30 - 09.45" },
+              { mapel: "PBB", guru: "Ibu DERA", jam: "09.45 - 15.30" },
+             
+            ], 
+            Jumat: [
+              { mapel: "PMI", guru: "Pak BIMA ", jam: "07.30 - 15.30" },
+              
+            ] },
+          3: { Senin: [
+            { mapel: "BAHASA INDONESIA", guru: "Ibu RISKI ", jam: "08.15 - 10.45" },
+              { mapel: "PBB", guru: "Ibu RENI", jam: "10.45 - 15.30" },
+              
+          ], 
+            Selasa: [
+              { mapel: "PMI", guru: "Ibu RENI", jam: "07.30 - 15.30" },
+             
+            ], 
+            Rabu: [
+              { mapel: "MATEMATIKA", guru: "Pak BASS", jam: "07.30 - 09.45" },
+              { mapel: "BAHASA INGGRIS", guru: "Pak BAGUS", jam: "09.45 - 11.30" },
+              { mapel: "PKK", guru: "Ibu ANIS", jam: "11.30 - 15.30" },
+              
+            ], 
+            Kamis: [
+              { mapel: "PAI", guru: "Ibu LULUK", jam: "07.30 - 09.45" },
+              { mapel: "BAHASA JAWA", guru: "Ibu RISKA", jam: "09.45 - 11.30" },
+              { mapel: "BK", guru: "Ibu AYU", jam: "11.30 - 12.15" },
+              { mapel: "MAPIL", guru: "Ibu DINI", jam: "12.15 - 15.30" },
+              
+            ], 
+            Jumat: [
+              { mapel: "PPKN", guru: "Pak YANUAR", jam: "07.30 - 09.00" },
+              { mapel: "BAHASA INGGRIS", guru: "Pak BAGUS", jam: "09.00 - 10.45" },
+              { mapel: "PM", guru: "Ibu AFIF", jam: "10.45 - 15.30" },
+            ] }
+          }
+        }
+      };
+
+    // --- Navigasi antar menu ---
+    let tingkatDipilih = null, jurusanDipilih = null, kelasDipilih = null;
+
+    // tampilkan tingkat
+    const daftarTingkat = document.getElementById("daftarTingkat");
+    daftarTingkat.innerHTML = Object.keys(strukturSekolah)
+      .map(t => `<div class='col-md-3 mb-3'><div class='card p-4'>
+        <h3>Kelas ${t}</h3><button class='btn btn-custom mt-3' onclick='tampilkanJurusan(${t})'>Lanjut</button></div></div>`)
+      .join("");
+
+    function tampilkanJurusan(tingkat) {
+      tingkatDipilih = tingkat;
+      document.getElementById("tingkatMenu").classList.add("hidden");
+      document.getElementById("jurusanMenu").classList.remove("hidden");
+      document.getElementById("judulJurusan").innerText = `Pilih Jurusan Kelas ${tingkat}`;
+      const daftar = document.getElementById("daftarJurusan");
+      daftar.innerHTML = strukturSekolah[tingkat].map(jurusan => {
+        const jml = jumlahSubKelas[tingkat][jurusan];
+        let tombol = "";
+        for (let i = 1; i <= jml; i++)
+          tombol += `<button class='btn btn-custom mt-2' onclick="tampilkanHari('${tingkat}','${jurusan}',${i})">${jurusan} ${i}</button><br>`;
+        return `<div class='col-md-3 mb-3'><div class='card p-4'><h4>${jurusan}</h4>${tombol}</div></div>`;
+      }).join("");
+    }
+
+    function tampilkanHari(tingkat, jurusan, nomor) {
+      tingkatDipilih = tingkat; jurusanDipilih = jurusan; kelasDipilih = nomor;
+      document.getElementById("jurusanMenu").classList.add("hidden");
+      document.getElementById("hariMenu").classList.remove("hidden");
+      document.getElementById("judulHari").innerText = `Pilih Hari - Kelas ${tingkat} ${jurusan} ${nomor}`;
+      const hariList = ["Senin","Selasa","Rabu","Kamis","Jumat"];
+      document.getElementById("daftarHari").innerHTML = hariList.map(
+        h => `<button class='btn btn-custom w-100 mb-2' onclick="tampilkanJadwal('${h}')">${h}</button>`
+      ).join("");
+    }
+
+    function tampilkanJadwal(hari) {
+      document.getElementById("hariMenu").classList.add("hidden");
+      document.getElementById("jadwalKelas").classList.remove("hidden");
+      document.getElementById("judulKelas").innerText = `Jadwal ${hari} - Kelas ${tingkatDipilih} ${jurusanDipilih} ${kelasDipilih}`;
+      const tbody = document.getElementById("isiJadwal");
+      tbody.innerHTML = "";
+      const jadwalHari = jadwalData?.[tingkatDipilih]?.[jurusanDipilih]?.[kelasDipilih]?.[hari];
+      if (!jadwalHari || jadwalHari.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="4">Belum ada jadwal untuk hari ini.</td></tr>`;
+        return;
+      }
+      jadwalHari.forEach((item, i) => {
+        tbody.innerHTML += `<tr><td>${i + 1}</td><td>${item.mapel}</td><td>${item.guru}</td><td>${item.jam}</td></tr>`;
+      });
+    }
+
+    // Tombol kembali
+    function kembaliKeTingkat() {
+      document.getElementById("jurusanMenu").classList.add("hidden");
+      document.getElementById("tingkatMenu").classList.remove("hidden");
+    }
+    function kembaliKeJurusan() {
+      document.getElementById("hariMenu").classList.add("hidden");
+      document.getElementById("jurusanMenu").classList.remove("hidden");
+    }
+    function kembaliKeHari() {
+      document.getElementById("jadwalKelas").classList.add("hidden");
+      document.getElementById("hariMenu").classList.remove("hidden");
+    }
+  </script>
+</body>
+</html>
